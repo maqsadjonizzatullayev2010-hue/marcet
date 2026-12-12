@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AURA: considered electronics, apparel, footwear and accessories.">
+  <meta name="theme-color" content="#F9FAFB">
+  <title>AURA | Considered Essentials</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- SVG icon sprite, reused throughout the page -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-9-9.300C2 7.500 4 4.500 7.200 4.500c2 0 3.600 1.100 4.800 2.800 1.200-1.700 2.800-2.800 4.800-2.800C20 4.500 22 7.500 21 10.700 19.500 15.400 12 20 12 20Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <!-- ===== Sticky header ===== -->
+  <header class="header" data-page>
+    <div class="container header__inner">
+      <a href="#top" class="logo">AURA<span>.</span></a>
+
+      <div class="search" role="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="searchInput" placeholder="Search products or tags" aria-label="Search products" autocomplete="off">
+      </div>
+
+      <div class="header__actions">
+        <button type="button" class="icon-btn" id="wishlistBtn" aria-pressed="false" aria-label="Show wishlist">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+          <span class="count" id="wishlistCount" hidden>0</span>
+        </button>
+        <button type="button" class="icon-btn" id="cartBtn" aria-label="Open shopping bag">
+          <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+          <span class="count" id="cartCount" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" data-page>
+    <!-- ===== Hero ===== -->
+    <section class="container hero" aria-labelledby="heroTitle">
+      <div class="hero__copy">
+        <p class="eyebrow">New this season</p>
+        <h1 id="heroTitle">Sound, without the noise.</h1>
+        <p class="hero__text">Meet the Halo Wireless: adaptive noise cancelling, 40-hour battery life and a fit you forget you are wearing.</p>
+        <div class="hero__actions">
+          <button type="button" class="btn btn--primary" id="shopNowBtn">Shop Now</button>
+          <button type="button" class="btn btn--ghost" data-quickview="halo-headphones">View Halo</button>
+        </div>
+      </div>
+      <button type="button" class="hero__media" data-quickview="halo-headphones" aria-label="Quick view Halo Wireless Headphones">
+        <img id="heroImage" alt="Halo Wireless Headphones">
+        <span class="hero__tag">Halo Wireless <strong id="heroPrice"></strong></span>
+      </button>
+    </section>
+
+    <!-- ===== Shop ===== -->
+    <section class="container shop" id="shop" aria-labelledby="shopTitle">
+      <div class="shop__head">
+        <h2 id="shopTitle">The collection</h2>
+        <p class="muted" id="resultCount" aria-live="polite"></p>
+      </div>
+
+      <div class="toolbar">
+        <div class="pills" id="categoryPills" role="group" aria-label="Filter by category"></div>
+        <label class="sort">
+          <span>Sort</span>
+          <select id="sortSelect">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+
+      <div class="empty" id="emptyState" hidden>
+        <h3 id="emptyTitle">Nothing found</h3>
+        <p class="muted" id="emptyText"></p>
+        <button type="button" class="btn btn--ghost" id="resetBtn">Show all products</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-page>
+    <div class="container">
+      <p class="logo">AURA<span>.</span></p>
+      <p class="muted">Demo storefront. No real orders or payments are processed.</p>
+    </div>
+  </footer>
+
+  <!-- Shared backdrop for every overlay -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ===== Quick view modal ===== -->
+  <div class="modal modal--wide" id="quickView" role="dialog" aria-modal="true" aria-labelledby="qvTitle" tabindex="-1" inert>
+    <button type="button" class="icon-btn modal__close" data-close aria-label="Close">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <div id="quickViewBody" class="qv"></div>
+  </div>
+
+  <!-- ===== Cart drawer ===== -->
+  <aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" tabindex="-1" inert>
+    <div class="drawer__head">
+      <h2 id="cartTitle">Your bag</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close bag">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <div class="shipping" id="shipping">
+      <p id="shippingText"></p>
+      <progress id="shippingBar" value="0" max="100" aria-label="Progress to free shipping"></progress>
+    </div>
+
+    <ul class="drawer__items" id="cartItems"></ul>
+
+    <div class="drawer__foot">
+      <div class="row row--total"><span>Subtotal</span><strong id="cartSubtotal">$0.00</strong></div>
+      <button type="button" class="btn btn--primary btn--block" id="checkoutBtn">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- ===== Checkout modal ===== -->
+  <div class="modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" tabindex="-1" inert>
+    <button type="button" class="icon-btn modal__close" data-close aria-label="Close">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+
+    <div class="checkout" id="checkoutForm">
+      <h2 id="checkoutTitle">Checkout</h2>
+
+      <section class="summary" aria-label="Order summary">
+        <ul id="summaryItems"></ul>
+        <div class="row"><span>Subtotal</span><span id="sumSubtotal"></span></div>
+        <div class="row"><span>Shipping</span><span id="sumShipping"></span></div>
+        <div class="row row--total"><span>Total</span><strong id="sumTotal"></strong></div>
+      </section>
+
+      <form id="shippingForm" novalidate>
+        <h3>Shipping details</h3>
+        <div class="fields">
+          <label class="field field--full">Full name
+            <input name="name" autocomplete="name" required>
+            <small></small>
+          </label>
+          <label class="field">Email
+            <input name="email" type="email" autocomplete="email" required>
+            <small></small>
+          </label>
+          <label class="field">Phone
+            <input name="phone" type="tel" autocomplete="tel" required>
+            <small></small>
+          </label>
+          <label class="field field--full">Street address
+            <input name="address" autocomplete="street-address" required>
+            <small></small>
+          </label>
+          <label class="field">City
+            <input name="city" autocomplete="address-level2" required>
+            <small></small>
+          </label>
+          <label class="field">Postal code
+            <input name="zip" autocomplete="postal-code" required>
+            <small></small>
+          </label>
+          <label class="field field--full">Country
+            <input name="country" autocomplete="country-name" required>
+            <small></small>
+          </label>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Place Order</button>
+      </form>
+    </div>
+
+    <div class="success" id="checkoutSuccess" hidden>
+      <div class="success__mark" aria-hidden="true">✓</div>
+      <h2 id="successTitle" tabindex="-1">Order confirmed</h2>
+      <p id="successText" class="muted"></p>
+      <p>Order number <strong id="orderNumber"></strong></p>
+      <button type="button" class="btn btn--primary" data-close>Continue shopping</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="container">Please enable JavaScript to browse the store.</p></noscript>
+</body>
+</html>
